@@ -3226,7 +3226,7 @@ const sauber=o=>{ /* geladene oder eingefügte Stände nur in bekannter Form üb
  const p={name:String(o?.name||'').trim().slice(0,80),termin:/^\d{4}-\d\d-\d\d$/.test(o?.termin)?o.termin:'',k:{},eigen:[],ses:null,sim:null,sims:[],l:{},weg:ids(o?.weg),entw:{q:String(o?.entw?.q||''),a:String(o?.entw?.a||'')}};
  for(const e of Array.isArray(o?.eigen)?o.eigen:[])if(/^e[a-z0-9]+$/.test(e?.id)&&e.q)p.eigen.push({id:e.id,q:String(e.q),a:(Array.isArray(e.a)?e.a:[]).map(String)});
  const da=i=>Object.hasOwn(FRAGEN,i)||p.eigen.some(e=>e.id===i);
- for(const[i,v]of Object.entries(o?.k||{}))if(da(i)&&v)p.k[i]={w:ganz(v.w,0,3)?v.w:0,b:ganz(v.b,0,5)?v.b:0,d:/^\d{4}-\d\d-\d\d$/.test(v.d)?v.d:'',h:(Array.isArray(v.h)?v.h:[]).filter(x=>ganz(x,0,99)),n:String(v.n||''),t:ganz(v.t,0,1e8)?v.t:0};
+ for(const[i,v]of Object.entries(o?.k||{}))if(da(i)&&v)p.k[i]={w:ganz(v.w,0,3)?v.w:0,b:ganz(v.b,0,5)?v.b:0,d:/^\d{4}-\d\d-\d\d$/.test(v.d)?v.d:'',h:(Array.isArray(v.h)?v.h:[]).filter(x=>ganz(x,0,99)),n:String(v.n||''),t:ganz(v.t,0,1e8)?v.t:0,nt:ganz(v.nt,0,1e8)?v.nt:0};
  const s=o?.ses;if(s){const l=ids(s.ids).filter(da);if(l.length&&ganz(s.i,0,l.length))p.ses={t:String(s.t||''),ids:l,i:s.i,auf:!!s.auf}}
  const m=o?.sim;if(m){const l=ids(m.ids).filter(da);if(l.length&&ganz(m.i,0,l.length-1))p.sim={ids:l,i:m.i,auf:!!m.auf,s:ganz(m.s,0,1e5)?m.s:0,r:l.map((_,j)=>{const r=m.r?.[j];return Array.isArray(r)?r.filter(x=>ganz(x,0,99)):[]})}}
  for(const x of Array.isArray(o?.sims)?o.sims:[])if(/^\d{4}-\d\d-\d\d$/.test(x?.d)&&ganz(x.p,0,100)&&ganz(x.s,0,1e5))p.sims.push({d:x.d,p:x.p,s:x.s});
@@ -3241,7 +3241,7 @@ const dat=s=>s.split('-').reverse().join('.');
 const uhr=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const fr=i=>FRAGEN[i]||(e=>e&&{...e,t:EIG})(P.eigen.find(e=>e.id===i));
 const alle=()=>[...Object.keys(FRAGEN),...P.eigen.map(e=>e.id)];
-const st=i=>P.k[i]||(P.k[i]={w:0,b:0,d:'',h:[],n:'',t:0});
+const st=i=>P.k[i]||(P.k[i]={w:0,b:0,d:'',h:[],n:'',t:0,nt:0});
 const misch=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const zaehl=l=>{const z=[0,0,0,0];l.forEach(i=>z[P.k[i]?.w||0]++);return z};
 const faellig=()=>alle().filter(i=>P.k[i]?.w&&P.k[i].d<=tag());
@@ -3287,7 +3287,7 @@ V.ueben=()=>{const s=P.ses;
  <label for="notiz" class="leise" style="display:block;margin:20px 0 6px">Deine Notiz (optional, wird gespeichert)</label><textarea class="feldin" id="notiz">${esc(k.n)}</textarea>
  ${s.auf?`<h3 style="margin-top:24px">Was hast du genannt? <span class="leise" id="zahl"></span></h3>${liste(f,true,k.h)}<div class="wertung"><button class="no" data-w="1">Unsicher<small>heute nochmal</small></button><button class="mi" data-w="2">Geht so<small>in 2 Tagen</small></button><button class="ok" data-w="3">Sitzt<small>in ${[3,3,7,14,30,30][k.b]} Tagen</small></button></div>`:`<p style="margin:16px 0">Antworte zuerst laut, wie in der Prüfung. Hängst du fest, hilft dir das Gerüst.</p><div class="reihe"><button class="btn" data-auf>Stichpunkte zeigen</button><button class="btn rand" data-tipp>Gerüst als Hilfe</button></div><ol id="tipp" hidden style="margin:16px 0 0;padding-left:24px">${f.a.map(a=>`<li>${esc(geruest(a))}</li>`).join('')}</ol>`}${LERNEN[f.t.id]?`<p style="margin-top:18px"><a class="txt" href="#lernen-${f.t.id}">Nicht verstanden? Zum Lernweg „${esc(f.t.t)}“</a></p>`:''}</article></div>`;
  const zahl=()=>{const e=$('#zahl');if(e)e.textContent=`${k.h.length} von ${f.a.length}`};zahl();
- $('#notiz').oninput=e=>{k.n=e.target.value;k.t=jetzt();sichern()};
+ $('#notiz').oninput=e=>{k.n=e.target.value;k.nt=jetzt();sichern()};
  main.querySelectorAll('[data-p]').forEach(c=>c.onchange=()=>{const n=+c.dataset.p;k.h=c.checked?[...k.h,n]:k.h.filter(x=>x!==n);sichern();zahl()});
  main.querySelector('[data-tipp]')?.addEventListener('click',e=>{$('#tipp').hidden=false;e.currentTarget.hidden=true});
  main.querySelector('[data-auf]')?.addEventListener('click',()=>{s.auf=true;sichern();V.ueben()});
@@ -3341,7 +3341,8 @@ V.karten=()=>{main.innerHTML=`<div class="in" style="padding-top:32px"><h1>Eigen
 const b64=u=>{let t='';u.forEach(x=>t+=String.fromCharCode(x));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const un64=c=>Uint8Array.from(atob(c.replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0));
 const durch=async(u,s)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(s)).arrayBuffer());
-const packe=async o=>{const{name,entw,...x}=o;x.k=Object.fromEntries(Object.entries(x.k).filter(([,v])=>v.w||v.n));const u=new TextEncoder().encode(JSON.stringify(x));
+const packe=async o=>{const{name,entw,...x}=o;x.k=Object.fromEntries(Object.entries(x.k).filter(([,v])=>v.w||v.n||v.nt));return presse(x)};
+const presse=async x=>{const u=new TextEncoder().encode(JSON.stringify(x));
  try{return 'z'+b64(await durch(u,new CompressionStream('deflate-raw')))}catch(e){return 'j'+b64(u)}};
 const T0=Date.UTC(2026,11,1),T0H=T0/36e5,FOLGE=Object.keys(FRAGEN),z36=(n,l)=>Math.max(0,Math.min(36**l-1,n)).toString(36).padStart(l,'0');
 const tagNr=d=>d?Math.round((Date.parse(d)-T0)/864e5):0,nrTag=n=>n?new Date(T0+n*864e5).toISOString().slice(0,10):'',std=t=>t?Math.floor(t/60)-T0H:0;
@@ -3350,29 +3351,41 @@ const lang=c=>{const n=(a,l)=>parseInt(c.slice(a,a+l),36),o={k:{},l:{}};if(n(1,2
  for(const i of FOLGE){const x=n(p,1),h=n(p+3,3);if(x>=6)o.k[i]={w:Math.floor(x/6),b:x%6,d:nrTag(n(p+1,2)),t:h?(h+T0H)*60:0};p+=6}
  for(const t of THEMEN){if(c[p]!=='z'){const x=n(p,1),h=n(p+1,3);o.l[t.id]={ok:x>=6,i:x%6,t:h?(h+T0H)*60:0}}p+=4}
  o.termin=nrTag(n(p,2));return o};
+/* Zusatz im QR-Code: Notizen, eigene Karten samt Stand, gelöschte Karten */
+const zusatz=()=>{const n={},ln={},ek={};for(const[i,v]of Object.entries(P.k)){if(v.n||v.nt)n[i]=[v.n,v.nt];if(!FRAGEN[i]&&v.w)ek[i]=[v.w,v.b,v.d,v.t]}
+ for(const[i,v]of Object.entries(P.l))if(v.n)ln[i]=v.n;const e=P.eigen.map(x=>[x.id,x.q,x.a]);
+ return Object.keys(n).length||Object.keys(ln).length||e.length||P.weg.length?{n,ln,ek,e,g:P.weg}:null};
+const mitZusatz=(o,x)=>{o.eigen=(x.e||[]).map(([id,q,a])=>({id,q,a}));o.weg=x.g;for(const[i,[w,b,d,t]]of Object.entries(x.ek||{}))o.k[i]={w,b,d,t};
+ for(const[i,[n,nt]]of Object.entries(x.n||{}))o.k[i]={w:0,b:0,d:'',t:0,...o.k[i],n,nt};for(const[i,n]of Object.entries(x.ln||{}))if(o.l[i])o.l[i].n=n;return o};
 const entpacke=async c=>{c=c.trim();const m=c.match(/stand=([\w.-]+)/);if(m)c=m[1];c=c.replace(/\s+/g,'');if(c.startsWith('STABI1.'))return JSON.parse(new TextDecoder().decode(un64(c.slice(7))));
- if(c[0]==='q')return lang(c);const u=un64(c.slice(1));return JSON.parse(new TextDecoder().decode(c[0]==='z'?await durch(u,new DecompressionStream('deflate-raw')):c[0]==='j'?u:(()=>{throw 0})()))};
+ if(c[0]==='q'){const[a,z]=c.split('.');return z?mitZusatz(lang(a),await entpacke(z)):lang(a)}const u=un64(c.slice(1));return JSON.parse(new TextDecoder().decode(c[0]==='z'?await durch(u,new DecompressionStream('deflate-raw')):c[0]==='j'?u:(()=>{throw 0})()))};
 /* je Frage und je Lernweg gewinnt der neuere Stand, Notizen und Karten gehen nicht verloren */
 const mische2=(A,N)=>{const g=(a,n,v)=>{if(!a)return n;const x=Math.floor(n.t/60)-Math.floor(a.t/60),neu=x>0||(x===0&&v(n)>=v(a)),s=neu?{...n}:{...a};s.n=(neu?n.n||a.n:a.n||n.n);return s};
- for(const[i,v]of Object.entries(N.k))A.k[i]=g(A.k[i],v,e=>e.w);for(const[i,v]of Object.entries(N.l))A.l[i]=g(A.l[i],v,e=>(e.ok?10:0)+e.i);
+ for(const[i,n]of Object.entries(N.k)){const a=A.k[i];if(!a){A.k[i]=n;continue}const q=(!n.w||!a.w)?(n.w?n:a):g(a,n,e=>e.w),m=n.nt>a.nt||(n.nt===a.nt&&n.n.length>a.n.length)?n:a;A.k[i]={...q,n:m.n,nt:m.nt}}
+ for(const[i,v]of Object.entries(N.l))A.l[i]=g(A.l[i],v,e=>(e.ok?10:0)+e.i);
  A.weg=[...new Set([...A.weg,...N.weg])];for(const e of N.eigen)if(!A.eigen.some(x=>x.id===e.id))A.eigen.push(e);A.eigen=A.eigen.filter(e=>!A.weg.includes(e.id));A.weg.forEach(i=>delete A.k[i]);
  A.termin=A.termin||N.termin;const ks=x=>x.d+x.p+'/'+x.s;A.sims=[...A.sims,...N.sims.filter(x=>!A.sims.some(y=>ks(y)===ks(x)))].sort((a,b)=>a.d<b.d?-1:1).slice(-20);A.ses=A.ses||N.ses;A.sim=A.sim||N.sim;return A};
+/* mehr Zeichen machen den Code für Kameras zu fein */
+const QRMAX=1200;
 const online=/^https?:$/.test(location.protocol)&&self===top&&!('claude'in window);
 const fragUeb=async c=>{let N;try{N=sauber(await entpacke(c))}catch(e){toast('Dieser Link oder Code ist nicht vollständig.');return false}
  const z=k=>Object.values(k).filter(v=>v.w===3).length,g=k=>Object.values(k).filter(v=>v.w).length,f=l=>Object.values(l).filter(x=>x.ok).length;
- const spalte=(t,p)=>`<div><h2>${t}</h2><p style="margin-top:8px">${g(p.k)} Fragen geübt, ${z(p.k)} davon sitzen<br>${f(p.l)} von ${THEMEN.length} Lernwegen fertig</p></div>`;
+ const spalte=(t,p)=>`<div><h2>${t}</h2><p style="margin-top:8px">${g(p.k)} Fragen geübt, ${z(p.k)} davon sitzen<br>${f(p.l)} von ${THEMEN.length} Lernwegen fertig<br>${Object.values(p.k).filter(v=>v.n).length} Notizen, ${p.eigen.length} eigene Karten</p></div>`;
  main.innerHTML=`<div class="in" style="padding-top:32px"><h1>Stand übernehmen?</h1><p style="margin:12px 0 28px;max-width:62ch">Beide Stände werden zusammengeführt. Bei jeder Frage zählt, was du zuletzt gemacht hast.</p><div class="zwei">${spalte('Vom anderen Gerät',N)}${spalte('Auf diesem Gerät',P)}</div><div class="reihe" style="margin-top:32px"><button class="btn" id="ja">Zusammenführen</button><button class="btn rand" data-go="start">Nicht übernehmen</button></div></div>`;
  scrollTo(0,0);$('#ja').onclick=()=>{P=mische2(P,N);sichern();geh('start');toast('Stand übernommen')};return true};
 const qrBild=t=>{const q=qrcode(0,'L');q.addData(t);q.make();const n=q.getModuleCount();let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x+4} ${y+4}h1v1h-1z`;return `<svg id="qr" viewBox="0 0 ${n+8} ${n+8}" role="img" aria-label="QR-Code mit deinem Lernstand" shape-rendering="crispEdges" style="display:block;width:100%;max-width:400px;background:#fff;border-radius:8px"><path fill="#000" d="${d}"/></svg>`};
 V.uebertragen=()=>{const u=location.href.split('#')[0],andere=alleNamen().filter(n=>schl(n)!==schl(P.name));
  main.innerHTML=`<div class="in" style="padding-top:32px"><h1>Auf anderem Gerät weiterlernen</h1>
- ${online?`<div class="zwei" style="margin-top:28px"><div><h2>QR-Code scannen</h2><p class="leise" style="margin:8px 0 16px">Kamera des anderen Geräts darauf halten und den Link öffnen. Enthält Fragen, Lernwege und Termin, aber keine Notizen und eigenen Karten.</p>${qrBild(u+'#stand='+kurz())}</div><div><h2>Link schicken</h2><p class="leise" style="margin:8px 0 16px">Schick dir den Link selbst, zum Beispiel per Mail, Messenger oder AirDrop. Er enthält alles, auch Notizen und eigene Karten.</p><div class="reihe">${navigator.share?'<button class="btn" id="teil">Link teilen</button>':''}<button class="btn ${navigator.share?'rand':''}" id="kop">Link kopieren</button></div></div></div>`
+ ${online?`<div class="zwei" style="margin-top:28px"><div><h2>QR-Code scannen</h2><p class="leise" style="margin:8px 0 16px">Kamera des anderen Geräts darauf halten und den Link öffnen.</p><div id="qrbox" style="min-height:300px"></div><p id="qrinfo" style="margin-top:12px"></p></div><div><h2>Link schicken</h2><p class="leise" style="margin:8px 0 16px">Schick dir den Link selbst, zum Beispiel per Mail, Messenger oder AirDrop. Er enthält alles, auch Notizen und eigene Karten.</p><div class="reihe">${navigator.share?'<button class="btn" id="teil">Link teilen</button>':''}<button class="btn ${navigator.share?'rand':''}" id="kop">Link kopieren</button></div></div></div>`
  :`<p style="margin:12px 0 20px;max-width:62ch">QR-Code und Link gibt es, sobald die Seite im Internet liegt, zum Beispiel auf GitHub. Hier kannst du den Stand als Code mitnehmen.</p><button class="btn" id="kop">Code kopieren</button>`}
  <div id="hand" hidden style="margin-top:16px"><label for="code" style="display:block;margin-bottom:6px">Bitte von Hand kopieren</label><textarea class="feldin" id="code" readonly></textarea></div>
  <div class="abschnitt" style="max-width:680px"><h2>Stand hierher holen</h2><p class="leise" style="margin:8px 0 14px">Öffne diese Seite auf dem anderen Gerät und scanne oder schicke dort den Stand. Alternativ fügst du den Link oder Code hier ein.</p><label for="ein" style="display:block;margin-bottom:6px">Link oder Code</label><textarea class="feldin" id="ein"></textarea><button class="btn" id="lad" style="margin-top:12px">Prüfen und übernehmen</button></div>
  ${andere.length?`<div class="abschnitt"><h2>Frühere Anmeldungen</h2><p class="leise" style="margin:8px 0 14px">Auf diesem Gerät gibt es noch Stände aus der Zeit mit Namen. Tippe einen an, um ihn zu öffnen.</p><div class="reihe">${andere.map((n,i)=>`<button class="btn rand" data-alt="${i}">${esc(n||'Ohne Namen')}</button>`).join('')}</div></div>`:''}
  <div class="abschnitt"><h2>Neu anfangen</h2><p class="leise" style="margin:8px 0">Löscht Fortschritt, Notizen und eigene Karten in diesem Browser.</p><button class="btn rand no" id="loe">Lernstand löschen</button></div></div>`;
  /* vorab packen: Teilen und Kopieren müssen direkt beim Tippen starten */
+ if(online){const bild=(c,t,w)=>{const q=$('#qrbox');if(!q)return;q.innerHTML=qrBild(u+'#stand='+c);const i=$('#qrinfo');i.textContent=t;i.className=w?'hinweis':'leise'},z=zusatz();
+  if(!z)bild(kurz(),'Enthält deinen ganzen Lernstand.');
+  else presse(z).then(x=>{const c=kurz()+'.'+x;(u+'#stand='+c).length<=QRMAX?bild(c,'Enthält deinen ganzen Lernstand, auch Notizen und eigene Karten.'):bild(kurz(),'Deine Notizen und eigenen Karten sind zu lang für den QR-Code. Er enthält nur Fragen, Lernwege und Termin. Nimm den Link, dann ist alles dabei.',true)})}
  let voll='';packe(P).then(c=>voll=online?u+'#stand='+c:c);
  $('#teil')?.addEventListener('click',()=>navigator.share({title:'Mein StaBi-Lernstand',url:voll}).catch(()=>{}));
  $('#kop').onclick=async()=>{try{await navigator.clipboard.writeText(voll);toast(online?'Link kopiert':'Code kopiert')}catch(e){$('#hand').hidden=false;const c=$('#code');c.value=voll;c.focus();c.select()}};
